@@ -1,0 +1,30 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شات</title><style>
+body{margin:0;font-family:sans-serif;background:#111;color:#eee;display:flex;flex-direction:column;height:100dvh}
+#log{flex:1;overflow:auto;padding:12px}
+.m{max-width:85%;padding:10px 14px;border-radius:14px;margin:8px 0;white-space:pre-wrap;line-height:1.6}
+.u{background:#2b5cff;margin-left:auto}.a{background:#262626;margin-right:auto}
+#bar{display:flex;gap:8px;padding:10px;background:#1b1b1b}
+#t{flex:1;padding:12px;border-radius:12px;border:0;background:#2a2a2a;color:#fff;font-size:16px}
+button{padding:0 18px;border:0;border-radius:12px;background:#2b5cff;color:#fff;font-size:16px}
+</style></head><body>
+<div id="log"></div>
+<div id="bar"><input id="t" placeholder="اكتب رسالتك..."><button id="s">ارسل</button></div>
+<script>
+const log=document.getElementById('log'),t=document.getElementById('t');
+let msgs=[];
+function add(c,r){const d=document.createElement('div');d.className='m '+r;d.textContent=c;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+async function send(){
+const q=t.value.trim();if(!q)return;t.value='';
+add(q,'u');msgs.push({role:'user',content:q});
+const w=add('...','a');
+try{
+const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs.slice(-20)})});
+const j=await r.json();w.textContent=j.reply;msgs.push({role:'assistant',content:j.reply});
+}catch(e){w.textContent='خطأ في الاتصال'}
+}
+document.getElementById('s').onclick=send;
+t.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+add('اهلا! اسألني اي حاجة.','a');
+</script></body></html>
